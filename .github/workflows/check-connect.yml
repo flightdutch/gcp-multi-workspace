@@ -1,0 +1,40 @@
+name: Test GCP Connection
+
+# Дозволяє запускати workflow вручну з вкладки Actions
+on:
+  workflow_dispatch:
+
+jobs:
+  test-connection:
+    name: Test Auth and Connect
+    runs-on: ubuntu-latest
+    env:
+      PROJECT_ID: "my-best-analyzer"
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    # 1. Авторизація за допомогою вашого ключа
+    - name: Authenticate to Google Cloud
+      uses: google-github-actions/auth@v2
+      with:
+        credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+    # 2. Налаштування gcloud CLI
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v2
+
+    # 3. Перевірка доступу (запит інформації про проєкт)
+    - name: Verify GCP Project Access
+      run: |
+        echo "=== Перевірка активного акаунта ==="
+        gcloud auth list
+
+        echo "=== Спроба підключення до проєкту ${{ env.PROJECT_ID }} ==="
+        gcloud projects describe ${{ env.PROJECT_ID }} --format="value(name,projectNumber)"
+
+        echo "=== Перевірка доступності Artifact Registry ==="
+        gcloud artifacts repositories list --project=${{ env.PROJECT_ID }} --limit=3
+
+        echo "✅ Конект успішний! Доступ до проєкту є."

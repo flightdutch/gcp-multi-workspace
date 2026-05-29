@@ -1,0 +1,12 @@
+{
+  "name": "my-simple-func",
+  "version": "1.0.0",
+  "description": "Simple Cloud Run Function",
+  "main": "index.js",
+  "dependencies": {
+    "@google-cloud/functions-framework": "^3.3.0"
+  },
+  "scripts": {
+    "start": "npx @google-cloud/functions-framework --target=helloWorld"
+  }
+}
